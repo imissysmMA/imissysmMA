@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile cards preview</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#eee5df;color:#1e0b0c;font:14px system-ui,sans-serif}
+  main{max-width:1360px;margin:auto;padding:28px 20px 56px}h1{font-size:20px;margin:0 0 6px}p{margin:0 0 24px;color:#7a5e5a}
+  .theme{padding:20px;margin:0 0 30px;border:1px solid #d8c7c0;border-radius:16px;background:#f8f1eb}.theme.dark{background:#211516;border-color:#3a2829;color:#fbf3ec}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px;opacity:.68}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,630px));justify-content:space-between;gap:12px}.grid.links{grid-template-columns:repeat(4,23%)}.card{min-width:0}.full{grid-column:1/-1}img{display:block;width:100%;height:auto}
+  @media(max-width:700px){main{padding:14px 8px}.theme{padding:10px}.grid{gap:7px}.grid.links{grid-template-columns:1fr 1fr}}
+</style>
+<main><h1>Square profile cards</h1><p>Rendered SVG output at the 1280px GitHub README width. Cards animate in the image itself.</p><div id="previews"></div></main>
+<script>
+// Preview page only: injects paired light and dark image sets. Generated profile cards remain standalone SVGs.
+const rows=[['header'],['about'],['stack'],['stats','languages'],['streak'],['projects-heading'],['project-btl-nhom1-auctionsystem','project-pmst-tht-2025'],['project-frontend-weather-app','project-rental-house-website'],['link-instagram','link-github','link-facebook','link-linkedin'],['footer']];
+for(const mode of ['light','dark']){const section=document.createElement('section');section.className='theme '+(mode==='dark'?'dark':'');section.innerHTML=`<h2>${mode} mode</h2><div class="grid"></div>`;const grid=section.querySelector('.grid');for(const row of rows){const rowGrid=document.createElement('div');rowGrid.className='grid'+(row.length===4?' links':'');rowGrid.style.gridColumn='1/-1';for(const id of row){const img=new Image();img.className=(row.length===1?'card full':'card');img.src=`profile/cards/${id}-${mode}.svg`;img.alt=id.replaceAll('-',' ');rowGrid.append(img)}grid.append(rowGrid)}document.querySelector('#previews').append(section)}
+</script>
