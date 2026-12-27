@@ -5,9 +5,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Technology stack: JavaScript, HTML5, CSS3, Python, C++, Git, GitHub, VS Code, Node.js, React.js, MySQL, Java, Docker"></picture>
 
-<table><tr><td width="49%"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="100%" alt="Sample data: GitHub activity counts"></picture></td><td width="49%"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="100%" alt="Sample data: Language usage percentages"></picture></td></tr></table>
+<table><tr><td width="49%"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="100%" alt="GitHub activity counts"></picture></td><td width="49%"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="100%" alt="Language usage percentages"></picture></td></tr></table>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Sample data: 132 contributions; current streak 3; longest streak 9 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="225 contributions; current streak 1; longest streak 9 days"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg"><img src="profile/cards/projects-heading-light.svg" width="100%" alt="Selected projects"></picture>
 
