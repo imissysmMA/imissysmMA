@@ -1,6 +1,6 @@
 {
   "username": "imissysmMA",
-  "name": "DUY",
+  "name": "imissysmMA",
   "fullName": "Nguyễn Đức Duy",
   "role": "Student at the University of Engineering and Technology - Vietnam National University, Hanoi",
   "location": "Bac Ninh, Viet Nam",
@@ -24,9 +24,9 @@
     { "label": "Facebook", "url": "https://www.facebook.com/nguyen.duc.duy.799205/?locale=vi_VN", "icon": "facebook" },
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/nguy%E1%BB%85n-duy-45497b458/", "icon": "linkedin" }
   ],
-  "accent": "blue",
+  "accent": "light pink",
   "colors": {
-    "light": { "bg": "#F1F6FC", "border": "#D2DFEF", "text": "#0C1929", "muted": "#5E7189", "squares": ["#DFEAF5", "#BFD6F0", "#7EACE0", "#3679C9", "#1553A0"], "face": ["#BFD6F0", "#7EACE0", "#3679C9", "#1553A0", "#103E79", "#0B2B56", "#071A36"] },
-    "dark": { "bg": "#09111F", "border": "#1C2E49", "text": "#EFF6FF", "muted": "#90A7C4", "squares": ["#101D31", "#163866", "#245EA3", "#3F8CE8", "#73B2FF"], "face": ["#163866", "#245EA3", "#3F8CE8", "#73B2FF", "#95C5FF", "#BCD9FF", "#D9E9FF"] }
+    "light": { "bg": "#FFF5F8", "border": "#F0D4DE", "text": "#26151C", "muted": "#806570", "squares": ["#F6E6EC", "#F4C5D5", "#EC91B0", "#DA5B89", "#AC2D62"], "face": ["#F3BED0", "#EA90B1", "#D95584", "#AD2F63", "#84234D", "#5C1737", "#3D1025"] },
+    "dark": { "bg": "#160D12", "border": "#39212C", "text": "#FFF1F6", "muted": "#C4A4B0", "squares": ["#24141D", "#51253B", "#813251", "#BC4773", "#EF7EA4"], "face": ["#51253B", "#813251", "#BC4773", "#EF7EA4", "#F79DB9", "#FFC0D2", "#FFDDE7"] }
   }
 }

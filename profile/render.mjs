@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(dir, '..');
 const config = JSON.parse(await readFile(join(dir, 'config.json'), 'utf8'));
+const avatarBytes = await readFile(resolve(root, config.photo));
+const avatarMetadata = await sharp(avatarBytes).metadata();
+const avatarMime = avatarMetadata.format === 'jpeg' ? 'image/jpeg' : `image/${avatarMetadata.format}`;
+const avatarHref = `data:${avatarMime};base64,${avatarBytes.toString('base64')}`;
 const dataPath = join(dir, 'data', 'github.json');
 let fetched = null;
 try { fetched = JSON.parse(await readFile(dataPath, 'utf8')); } catch { /* preview with explicit sample labels */ }
@@ -46,27 +50,21 @@ async function fontCss(text) {
 function svgStart(w,h,p, css, extra='') {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>${css}@keyframes pop{0%,69%{opacity:1;transform:scale(1)}74%{opacity:0;transform:scale(.55)}92%,100%{opacity:1;transform:scale(1)}}.pop{transform-box:fill-box;transform-origin:center;animation:pop 12s ease-in-out infinite}.flip{animation-name:flipPop}@keyframes flipPop{0%,69%{opacity:1;transform:rotateY(0)}74%{opacity:0;transform:rotateY(90deg) scale(.7)}92%,100%{opacity:1;transform:rotateY(0)}}.sweep{animation:sweep 12s ease-in-out infinite}@keyframes sweep{0%,78%{opacity:0;transform:translateX(-160px)}88%{opacity:.65}96%,100%{opacity:0;transform:translateX(480px)}}.branch{stroke-dasharray:220;stroke-dashoffset:220;animation:branch 12s ease-in-out infinite}@keyframes branch{0%,74%{stroke-dashoffset:220}95%,100%{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){*,.pop,.flip{animation:none!important;opacity:1!important;transform:none!important}.sweep{animation:none!important;opacity:0!important;transform:none!important}.branch{animation:none!important;stroke-dashoffset:0!important}}</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="16" fill="${p.bg}" stroke="${p.border}" stroke-width="2"/>${extra}`;
 }
-const txt = (x,y,text,size=16,color='var(--text)',weight=400,anchor='start') => `<text x="${x}" y="${y}" fill="${color}" font-family="JB,monospace" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(text)}</text>`;
+const txt = (x,y,text,size=16,color='var(--text)',weight=400,anchor='start') => `<text x="${x}" y="${y}" fill="${color}" font-family="JB,monospace" font-size="${size+5}" font-weight="${weight}" text-anchor="${anchor}">${esc(text)}</text>`;
+function wrapWords(text, maxChars) {
+  const lines=[]; let line='';
+  for(const word of String(text).split(/\s+/)) {
+    const next=line?`${line} ${word}`:word;
+    if(next.length>maxChars&&line){lines.push(line);line=word;}else line=next;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
 function paletteAt(p, level) { return p.squares[Math.max(0, Math.min(4, level))]; }
 function square(x,y,size,fill, cls='', delay=0, rx=1.5) { return `<rect class="${cls}" style="animation-delay:${delay}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="${rx}" fill="${fill}"/>`; }
 function cardCss(p) { return `:root{--text:${p.text};--muted:${p.muted}}text{font-family:JB,monospace}`; }
 function emptyGrid(w=10,h=10,size=8,gap=3,p) { let out=''; for(let i=0;i<w*h;i++) out+=square((i%w)*(size+gap),(i/w|0)*(size+gap),size,p.squares[0],'pop',(i%70)/70*1.5); return out; }
 
-async function faceSquares(theme) {
-  const face = await sharp(resolve(root, config.photo)).extract({ left: 300, top: 280, width: 940, height: 940 }).resize(40,40,{ fit:'fill' }).removeAlpha().raw().toBuffer();
-  const p = palette[theme];
-  const colors = p.face;
-  let out='';
-  for(let y=0;y<40;y++) for(let x=0;x<40;x++) {
-    const i=(y*40+x)*3, r=face[i],g=face[i+1],b=face[i+2];
-    const hi=Math.max(r,g,b), lo=Math.min(r,g,b), sat=hi ? (hi-lo)/hi : 0, lum=(r*.299+g*.587+b*.114)/255;
-    const isBackground=lum>.77 && sat<.24 && (y<15 || x<4 || x>36);
-    if(isBackground) continue;
-    const level=Math.max(0,Math.min(6,Math.floor((1-lum)*7)));
-    out+=square(x*7.2,y*7.2,5.6,colors[level],'pop',((y*40+x)%127)/127*1.7,1.25);
-  }
-  return out;
-}
 const glyphs = {
   A:['01110','10001','10001','11111','10001','10001','10001'],B:['11110','10001','10001','11110','10001','10001','11110'],C:['01111','10000','10000','10000','10000','10000','01111'],D:['11110','10001','10001','10001','10001','10001','11110'],E:['11111','10000','10000','11110','10000','10000','11111'],F:['11111','10000','10000','11110','10000','10000','10000'],G:['01111','10000','10000','10111','10001','10001','01111'],H:['10001','10001','10001','11111','10001','10001','10001'],I:['11111','00100','00100','00100','00100','00100','11111'],J:['00111','00010','00010','00010','10010','10010','01100'],K:['10001','10010','10100','11000','10100','10010','10001'],L:['10000','10000','10000','10000','10000','10000','11111'],M:['10001','11011','10101','10101','10001','10001','10001'],N:['10001','11001','10101','10011','10001','10001','10001'],O:['01110','10001','10001','10001','10001','10001','01110'],P:['11110','10001','10001','11110','10000','10000','10000'],Q:['01110','10001','10001','10001','10101','10010','01101'],R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],T:['11111','00100','00100','00100','00100','00100','00100'],U:['10001','10001','10001','10001','10001','10001','01110'],V:['10001','10001','10001','10001','10001','01010','00100'],W:['10001','10001','10001','10101','10101','10101','01010'],X:['10001','10001','01010','00100','01010','10001','10001'],Y:['10001','10001','01010','00100','00100','00100','00100'],Z:['11111','00001','00010','00100','01000','10000','11111'],
   0:['01110','10001','10011','10101','11001','10001','01110'],1:['00100','01100','00100','00100','00100','00100','01110'],2:['01110','10001','00001','00010','00100','01000','11111'],3:['11110','00001','00001','01110','00001','00001','11110'],4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','10000','11110','00001','00001','11110'],6:['01110','10000','10000','11110','10001','10001','01110'],7:['11111','00001','00010','00100','01000','01000','01000'],8:['01110','10001','10001','01110','10001','10001','01110'],9:['01110','10001','10001','01111','00001','00001','01110']
@@ -89,14 +87,13 @@ const cards = [];
 const expectedFiles = new Set();
 for (const theme of ['light','dark']) {
   const p=palette[theme], css=cardCss(p);
-  const face=await faceSquares(theme);
-  let header=svgStart(1280,420,p,await fontCss(`${config.name} ${config.fullName} ${config.role} ${config.location}`),`<circle cx="179" cy="210" r="153" fill="${p.squares[0]}"/>`);
-  header+=`<g transform="translate(38 66)">${face}</g>`;
+  let header=svgStart(1280,420,p,await fontCss(`${config.name} ${config.fullName} ${config.role} ${config.location}`),`<defs><clipPath id="avatarClip"><circle cx="179" cy="210" r="153"/></clipPath></defs><circle cx="179" cy="210" r="153" fill="${p.squares[0]}" stroke="${p.border}" stroke-width="2"/><image href="${avatarHref}" x="26" y="57" width="306" height="306" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>`);
   header+=txt(516,76,'HELLO / PROFILE',13,p.muted)+txt(516,130,config.fullName,17,p.muted);
   for(let i=0;i<60*10;i++) { const x=i%60,y=(i/60)|0, seed=(i*37+Math.floor(i/13)*19)%17, level=seed<11?0:seed<16?1:2; header+=square(510+x*11,140+y*10,6,p.squares[level],'pop',((x*13+y*7)%97)/97*1.4,1.3); }
   header+=pixelName(config.name,p);
   header+=`<rect class="sweep" x="510" y="139" width="32" height="90" fill="${p.squares[1]}" opacity="0.12"/>`;
-  header+=txt(516,282,config.role,15,p.text)+txt(516,316,config.location,14,p.muted)+txt(516,370,`@${config.username}`,12,p.muted);
+  wrapWords(config.role,54).forEach((line,i)=>{header+=txt(516,270+i*26,line,15,p.text);});
+  header+=txt(516,328,config.location,14,p.muted)+txt(516,370,`@${config.username}`,12,p.muted);
   header+='</svg>';
   cards.push({id:'header',alt:`${config.fullName}, ${config.role}, ${config.location}`,svg:header,width:1280,height:420});
 
@@ -107,7 +104,7 @@ for (const theme of ['light','dark']) {
 
   let stack=svgStart(1280,250,p,await fontCss(config.stack.join(' ')));
   stack+=txt(34,44,'02 / STACK',16,p.muted);
-  config.stack.slice(0,16).forEach((label,i)=>{const x=34+(i%8)*151,y=66+Math.floor(i/8)*82,ic=icons[label];stack+=`<g class="pop flip" style="animation-delay:${i*.08}s"><rect x="${x}" y="${y}" width="146" height="70" rx="10" fill="${p.bg}" stroke="${p.border}"/><rect x="${x+9}" y="${y+9}" width="52" height="52" rx="8" fill="${p.squares[0]}"/>${iconSvg(ic,p.text,x+24,y+24,22)}${txt(x+66,y+41,label,13,p.text)}</g>`;});
+  config.stack.slice(0,16).forEach((label,i)=>{const x=34+(i%8)*151,y=66+Math.floor(i/8)*82,ic=icons[label];stack+=`<g class="pop flip" style="animation-delay:${i*.08}s"><rect x="${x}" y="${y}" width="146" height="76" rx="10" fill="${p.bg}" stroke="${p.border}"/><rect x="${x+54}" y="${y+5}" width="38" height="38" rx="8" fill="${p.squares[0]}"/>${iconSvg(ic,p.text,x+62,y+13,22)}${txt(x+73,y+66,label,13,p.text,400,'middle')}</g>`;});
   stack+='</svg>'; cards.push({id:'stack',alt:`Technology stack: ${config.stack.join(', ')}`,svg:stack,width:1280,height:250});
 
   const stats=[['commits',data.commits],['PRs',data.pullRequests],['issues',data.issues],['stars',data.stars],['repos',data.repos]];
@@ -140,7 +137,7 @@ for (const theme of ['light','dark']) {
   cards.push({id:'projects-heading',alt:'Selected projects',svg:heading,width:1280,height:94});
   for(const project of config.projects.slice(0,4)) {
     let proj=svgStart(630,230,p,await fontCss(`${project.name} ${project.description} ${project.language} ${project.tags.join(' ')}`));
-    proj+=txt(26,43,project.name,15,p.text)+`<circle cx="32" cy="77" r="5" fill="${(data.languages.find(l=>l.name===project.language)?.color)||'#E1141A'}"/>`+txt(44,81,project.language,10,p.muted);
+    proj+=txt(26,43,project.name,15,p.text)+`<circle cx="32" cy="77" r="5" fill="${(data.languages.find(l=>l.name===project.language)?.color)||p.squares[3]}"/>`+txt(44,81,project.language,10,p.muted);
     proj+=txt(26,122,project.description,11,p.muted);
     project.tags.slice(0,3).forEach((tag,i)=>{const x=26+i*115;proj+=`<rect x="${x}" y="174" width="101" height="25" rx="5" fill="${p.squares[0]}"/>`+txt(x+50,191,tag,9,p.muted,400,'middle');});
     proj+='</svg>';cards.push({id:`project-${slug(project.name)}`,alt:`${project.name}: ${project.description} Language: ${project.language}. Tags: ${project.tags.join(', ')}`,svg:proj,width:630,height:230,href:project.url});
